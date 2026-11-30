@@ -1,23 +1,7 @@
 # Pearl
 
-The website for Pearl, a focus app for Android.
+A focus app for Android. Block distracting apps, run a focus session, and see where the week actually went.
 
-Static site, no build step. Pages:
+Status: in development.
 
-- `index.html` — landing page
-- `privacy.html` — privacy policy
-- `terms.html` — terms
-- `404.html` — not found
-
-## Deploy
-
-Import this repository in Vercel. Framework preset: **Other**. Build command: none.
-Output directory: the repository root.
-
-## Local preview
-
-```sh
-python3 -m http.server 8080
-```
-
-Then open http://127.0.0.1:8080.
+The website lives in [Pearl-Web](https://github.com/rajatxo/Pearl-Web).
