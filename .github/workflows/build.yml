@@ -11,6 +11,15 @@ jobs:
     permissions:
       contents: write
 
+    env:
+      # Release signing material, mirroring Lutea's LOTUS_* pattern under an
+      # ICHO_ prefix. All four must be set as repo secrets for a signed release;
+      # if ICHO_KEYSTORE_BASE64 is absent the build still runs (debug-signed).
+      ICHO_KEYSTORE_BASE64: ${{ secrets.ICHO_KEYSTORE_BASE64 }}
+      ICHO_STORE_PASSWORD: ${{ secrets.ICHO_STORE_PASSWORD }}
+      ICHO_KEY_ALIAS: ${{ secrets.ICHO_KEY_ALIAS }}
+      ICHO_KEY_PASSWORD: ${{ secrets.ICHO_KEY_PASSWORD }}
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -29,16 +38,46 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
 
+    - name: Decode signing keystore
+      run: |
+        if [ -n "$ICHO_KEYSTORE_BASE64" ]; then
+          echo "$ICHO_KEYSTORE_BASE64" | base64 -d > icho-release.jks
+          cat > keystore.properties << 'PROPS_EOF'
+          storeFile=icho-release.jks
+          storePassword=PLACEHOLDER_STORE_PASS
+          keyAlias=PLACEHOLDER_KEY_ALIAS
+          keyPassword=PLACEHOLDER_KEY_PASS
+          PROPS_EOF
+          sed -i "s|PLACEHOLDER_STORE_PASS|$ICHO_STORE_PASSWORD|g" keystore.properties
+          sed -i "s|PLACEHOLDER_KEY_ALIAS|$ICHO_KEY_ALIAS|g" keystore.properties
+          sed -i "s|PLACEHOLDER_KEY_PASS|$ICHO_KEY_PASSWORD|g" keystore.properties
+          echo "Keystore decoded"
+        else
+          echo "No keystore — debug-signed only"
+        fi
+
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
+
+    - name: Build release APK
+      run: ./gradlew :app:assembleRelease --no-daemon --max-workers=2
 
     - name: Build debug APK
       run: ./gradlew :app:assembleDebug --no-daemon --max-workers=2
 
-    - name: Name APK
-      run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/icho-debug.apk
+    - name: Name APKs
+      run: |
+        cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/icho-release.apk
+        cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/icho-debug.apk
 
-    - name: Upload APK artifact
+    - name: Upload release APK artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: icho-release-apk
+        path: app/build/outputs/apk/release/icho-release.apk
+        retention-days: 30
+
+    - name: Upload debug APK artifact
       uses: actions/upload-artifact@v4
       with:
         name: icho-debug-apk
@@ -51,6 +90,6 @@ jobs:
         tag_name: latest
         name: Icho — latest build
         body: |
-          Debug build. Android 10 and newer.
-        files: app/build/outputs/apk/debug/icho-debug.apk
+          Signed release build. Android 10 and newer.
+        files: app/build/outputs/apk/release/icho-release.apk
         make_latest: true
