@@ -1,13 +1,12 @@
 package com.rajatxo.icho.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,12 +14,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.rajatxo.icho.R
 import com.rajatxo.icho.ui.components.BottomTabs
 import com.rajatxo.icho.ui.theme.IchoColors
 
 /**
- * Home — deliberately empty for now: a 90% black canvas with the three-tab
- * bar and its bottom fade. Screen content lands in the inner Box.
+ * Home — a near-black canvas with the stone standing in the middle, its lower
+ * half swallowed by a black fade rising from the bottom. Tabs sit on top.
  */
 @Composable
 fun HomeScreen() {
@@ -33,11 +37,30 @@ fun HomeScreen() {
         val height = maxHeight
         var selectedTab by remember { mutableIntStateOf(0) }
 
+        // The stone: same place as Opal's centre rock, centred and a little
+        // above the middle, its foot running under the fade.
+        Image(
+            painter = painterResource(R.drawable.rock),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .width(width * 0.68f)
+                .offset(y = height * 0.365f)
+                .align(Alignment.TopCenter),
+        )
+
+        // Black fade, transparent at Opal's score line down to solid black.
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(
-                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.40f to Color.Transparent,
+                        0.50f to Color.Black.copy(alpha = 0.55f),
+                        0.58f to Color.Black.copy(alpha = 0.90f),
+                        0.66f to Color.Black,
+                    ),
                 ),
         )
 
