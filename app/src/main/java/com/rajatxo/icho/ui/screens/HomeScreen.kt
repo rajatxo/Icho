@@ -23,8 +23,9 @@ import com.rajatxo.icho.ui.components.BottomTabs
 import com.rajatxo.icho.ui.theme.IchoColors
 
 /**
- * Home — a near-black canvas with the stone standing in the middle, its lower
- * half swallowed by a black fade rising from the bottom. Tabs sit on top.
+ * Home — a near-black canvas with the mossy outcrop filling the middle of the
+ * screen, its foreground swallowed by a black fade rising from the bottom.
+ * Tabs sit on top.
  */
 @Composable
 fun HomeScreen() {
@@ -37,15 +38,16 @@ fun HomeScreen() {
         val height = maxHeight
         var selectedTab by remember { mutableIntStateOf(0) }
 
-        // The stone: same place as Opal's centre rock, centred and a little
-        // above the middle, its foot running under the fade.
+        // The outcrop: wider than the screen so its cut edges stay off-screen,
+        // its bottom tucked at 70% of the height where the fade is already
+        // solid black, so only the moss and stone above it show.
         Image(
             painter = painterResource(R.drawable.rock),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .width(width * 0.68f)
-                .offset(y = height * 0.365f)
+                .width(width * 1.05f)
+                .offset(y = height * 0.70f - width * 1.05f)
                 .align(Alignment.TopCenter),
         )
 
