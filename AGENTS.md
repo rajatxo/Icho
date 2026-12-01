@@ -21,5 +21,6 @@ The app name is **Icho** everywhere in code and comments.
 ## Build
 
 - No local Android SDK or JDK. Build and install through GitHub Actions:
-  every push to `main` publishes the debug APK to the `latest` release.
+  every push to `main` publishes the signed release APK to the `latest` release.
+- Only release builds go to the user. The debug variant is for local work.
 - Push after every change and wait for a green build before calling it done.
