@@ -54,15 +54,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Only sign with the release keystore when keystore.properties is
-            // present (locally or decoded from ICHO_* secrets in CI). Otherwise
-            // fall back to the debug signing config so the release APK still
-            // builds — matching Lutea's "debug-signed only" no-keystore path.
-            signingConfig = if (keystoreProperties.isNotEmpty()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // Never fall back to debug signing: a published APK must always use
+            // the one release key. CI fails if the keystore secrets are missing.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 

@@ -12,9 +12,8 @@ jobs:
       contents: write
 
     env:
-      # Release signing material, mirroring Lutea's LOTUS_* pattern under an
-      # ICHO_ prefix. All four must be set as repo secrets for a signed release;
-      # if ICHO_KEYSTORE_BASE64 is absent the build still runs (debug-signed).
+      # Frozen release signing material. All four are repo secrets; the build
+      # refuses to run if the key is missing, so no throwaway key is ever used.
       ICHO_KEYSTORE_BASE64: ${{ secrets.ICHO_KEYSTORE_BASE64 }}
       ICHO_STORE_PASSWORD: ${{ secrets.ICHO_STORE_PASSWORD }}
       ICHO_KEY_ALIAS: ${{ secrets.ICHO_KEY_ALIAS }}
@@ -38,24 +37,37 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
 
+    - name: Require release signing key
+      run: |
+        if [ -z "$ICHO_KEYSTORE_BASE64" ]; then
+          echo "::error::ICHO_KEYSTORE_BASE64 is missing. Refusing to publish a build with a new key."
+          exit 1
+        fi
+
     - name: Decode signing keystore
       run: |
-        if [ -n "$ICHO_KEYSTORE_BASE64" ]; then
-          echo "$ICHO_KEYSTORE_BASE64" | base64 -d > icho-release.jks
-          printf 'storeFile=icho-release.jks\n' > keystore.properties
-          printf 'storePassword=%s\n' "$ICHO_STORE_PASSWORD" >> keystore.properties
-          printf 'keyAlias=%s\n' "$ICHO_KEY_ALIAS" >> keystore.properties
-          printf 'keyPassword=%s\n' "$ICHO_KEY_PASSWORD" >> keystore.properties
-          echo "Keystore decoded"
-        else
-          echo "No keystore - debug-signed only"
-        fi
+        echo "$ICHO_KEYSTORE_BASE64" | base64 -d > icho-release.jks
+        printf 'storeFile=icho-release.jks\n' > keystore.properties
+        printf 'storePassword=%s\n' "$ICHO_STORE_PASSWORD" >> keystore.properties
+        printf 'keyAlias=%s\n' "$ICHO_KEY_ALIAS" >> keystore.properties
+        printf 'keyPassword=%s\n' "$ICHO_KEY_PASSWORD" >> keystore.properties
+        echo "Keystore decoded"
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
     - name: Build release APK
       run: ./gradlew :app:assembleRelease --no-daemon --max-workers=2
+
+    - name: Verify release signature
+      run: |
+        SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+        APKSIGNER="$SDK/build-tools/36.0.0/apksigner"
+        "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee /tmp/apk-certs.txt
+        if ! grep -qi "ca2f4a4cab36db9622193d2a0b3a351f8e91aad5b2249230bc5e9b3898754afa" /tmp/apk-certs.txt; then
+          echo "::error::APK is not signed with the frozen Icho release key"
+          exit 1
+        fi
 
     - name: Name APK
       run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/icho-release.apk
