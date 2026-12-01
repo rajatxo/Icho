@@ -1,0 +1,56 @@
+name: Build Icho APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+      with:
+        packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v4
+
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Build debug APK
+      run: ./gradlew :app:assembleDebug --no-daemon --max-workers=2
+
+    - name: Name APK
+      run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/icho-debug.apk
+
+    - name: Upload APK artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: icho-debug-apk
+        path: app/build/outputs/apk/debug/icho-debug.apk
+        retention-days: 14
+
+    - name: Publish latest APK
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: latest
+        name: Icho — latest build
+        body: |
+          Debug build. Android 10 and newer.
+        files: app/build/outputs/apk/debug/icho-debug.apk
+        make_latest: true
