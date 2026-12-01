@@ -42,18 +42,13 @@ jobs:
       run: |
         if [ -n "$ICHO_KEYSTORE_BASE64" ]; then
           echo "$ICHO_KEYSTORE_BASE64" | base64 -d > icho-release.jks
-          cat > keystore.properties << 'PROPS_EOF'
-          storeFile=icho-release.jks
-          storePassword=PLACEHOLDER_STORE_PASS
-          keyAlias=PLACEHOLDER_KEY_ALIAS
-          keyPassword=PLACEHOLDER_KEY_PASS
-          PROPS_EOF
-          sed -i "s|PLACEHOLDER_STORE_PASS|$ICHO_STORE_PASSWORD|g" keystore.properties
-          sed -i "s|PLACEHOLDER_KEY_ALIAS|$ICHO_KEY_ALIAS|g" keystore.properties
-          sed -i "s|PLACEHOLDER_KEY_PASS|$ICHO_KEY_PASSWORD|g" keystore.properties
+          printf 'storeFile=icho-release.jks\n' > keystore.properties
+          printf 'storePassword=%s\n' "$ICHO_STORE_PASSWORD" >> keystore.properties
+          printf 'keyAlias=%s\n' "$ICHO_KEY_ALIAS" >> keystore.properties
+          printf 'keyPassword=%s\n' "$ICHO_KEY_PASSWORD" >> keystore.properties
           echo "Keystore decoded"
         else
-          echo "No keystore — debug-signed only"
+          echo "No keystore - debug-signed only"
         fi
 
     - name: Grant execute permission for gradlew
