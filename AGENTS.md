@@ -14,8 +14,9 @@ The app name is **Icho** everywhere in code and comments.
 ## Design
 
 - Near-black canvas, warm cream type, one sage accent, ginkgo gold for completion.
-- Wordmark uses the per-character blur reveal (`BlurRevealText`), Instrument Serif.
-- Body type is Poppins Light. Keep it quiet: no bright cards, no heavy shadows.
+- Wordmark uses the per-character blur reveal (`BlurRevealText`).
+- **Font is CalSans everywhere** (`CalSansFamily`, bundled `cal_sans_semibold.ttf`, copied
+  from Lutea). Never introduce another font. Keep it quiet: no bright cards, no heavy shadows.
 - The ginkgo leaf is ours (`ic_ginkgo`), drawn from scratch. No Opal assets.
 
 ## Build

@@ -82,8 +82,7 @@ import com.rajatxo.icho.R
 import com.rajatxo.icho.ui.components.BlurRevealText
 import com.rajatxo.icho.ui.components.IchoBackground
 import com.rajatxo.icho.ui.theme.IchoColors
-import com.rajatxo.icho.ui.theme.InstrumentSerifFamily
-import com.rajatxo.icho.ui.theme.PoppinsFamily
+import com.rajatxo.icho.ui.theme.CalSansFamily
 import kotlinx.coroutines.delay
 
 /**
@@ -253,7 +252,7 @@ fun PermissionScreen(onComplete: () -> Unit) {
                 },
                 color = IchoColors.Cream,
                 fontSize = (width.value * 0.165f).toInt(),
-                fontFamily = InstrumentSerifFamily,
+                fontFamily = CalSansFamily,
                 letterSpacing = -0.5f,
                 maxBlurDp = 14.dp,
                 delayMillis = 150,
@@ -280,7 +279,7 @@ fun PermissionScreen(onComplete: () -> Unit) {
                         color = IchoColors.Cream,
                         fontSize = (width.value * 0.06f).toInt(),
                         fontWeight = FontWeight.Normal,
-                        fontFamily = PoppinsFamily,
+                        fontFamily = CalSansFamily,
                         letterSpacing = 0f,
                         delayMillis = 2200,
                         perCharDurationMillis = 300,
@@ -297,7 +296,7 @@ fun PermissionScreen(onComplete: () -> Unit) {
                             color = IchoColors.Cream,
                             fontSize = (width.value * 0.06f).sp,
                             fontWeight = FontWeight.Normal,
-                            fontFamily = PoppinsFamily,
+                            fontFamily = CalSansFamily,
                             letterSpacing = l1LetterSpacing.sp,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
@@ -329,7 +328,7 @@ fun PermissionScreen(onComplete: () -> Unit) {
                             color = IchoColors.Cream,
                             fontSize = (width.value * 0.055f).toInt(),
                             fontWeight = FontWeight.Normal,
-                            fontFamily = PoppinsFamily,
+                            fontFamily = CalSansFamily,
                             letterSpacing = 0f,
                             delayMillis = 0,
                             perCharDurationMillis = 300,
@@ -346,7 +345,7 @@ fun PermissionScreen(onComplete: () -> Unit) {
                                 color = IchoColors.Cream,
                                 fontSize = (width.value * 0.055f).sp,
                                 fontWeight = FontWeight.Normal,
-                                fontFamily = PoppinsFamily,
+                                fontFamily = CalSansFamily,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -381,7 +380,7 @@ fun PermissionScreen(onComplete: () -> Unit) {
                         color = IchoColors.Cream,
                         fontSize = (width.value * 0.062f).sp,
                         fontWeight = FontWeight.Medium,
-                        fontFamily = PoppinsFamily,
+                        fontFamily = CalSansFamily,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -422,7 +421,7 @@ fun PermissionScreen(onComplete: () -> Unit) {
                             color = IchoColors.Muted,
                             fontSize = (width.value * 0.033f).sp,
                             lineHeight = (width.value * 0.051f).sp,
-                            fontFamily = PoppinsFamily,
+                            fontFamily = CalSansFamily,
                             fontWeight = FontWeight.Light,
                             textAlign = TextAlign.Center,
                         )
@@ -481,7 +480,7 @@ fun PermissionScreen(onComplete: () -> Unit) {
                             text = "You can change these anytime in Settings.",
                             color = IchoColors.Muted.copy(alpha = 0.7f),
                             fontSize = (width.value * 0.028f).sp,
-                            fontFamily = PoppinsFamily,
+                            fontFamily = CalSansFamily,
                             fontWeight = FontWeight.Light,
                             textAlign = TextAlign.Center,
                         )
@@ -549,7 +548,7 @@ private fun PermissionRow(
                 text = title,
                 color = IchoColors.Cream,
                 fontSize = (width.value * 0.038f).sp,
-                fontFamily = PoppinsFamily,
+                fontFamily = CalSansFamily,
                 fontWeight = FontWeight.Medium,
             )
             Spacer(Modifier.height(width * 0.007f))
@@ -558,7 +557,7 @@ private fun PermissionRow(
                 color = IchoColors.Muted,
                 fontSize = (width.value * 0.030f).sp,
                 lineHeight = (width.value * 0.043f).sp,
-                fontFamily = PoppinsFamily,
+                fontFamily = CalSansFamily,
                 fontWeight = FontWeight.Light,
             )
         }
@@ -577,7 +576,7 @@ private fun PermissionRow(
                 text = "Set up",
                 color = IchoColors.Sage,
                 fontSize = (width.value * 0.030f).sp,
-                fontFamily = PoppinsFamily,
+                fontFamily = CalSansFamily,
                 fontWeight = FontWeight.Medium,
             )
         }
@@ -615,7 +614,7 @@ private fun ContinuePill(
             text = "Continue",
             color = if (enabled) IchoColors.Ink else IchoColors.Muted,
             fontSize = (width.value * 0.042f).sp,
-            fontFamily = PoppinsFamily,
+            fontFamily = CalSansFamily,
             fontWeight = FontWeight.Medium,
         )
     }

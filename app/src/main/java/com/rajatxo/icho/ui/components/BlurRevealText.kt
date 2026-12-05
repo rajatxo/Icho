@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rajatxo.icho.ui.theme.PoppinsFamily
+import com.rajatxo.icho.ui.theme.CalSansFamily
 import kotlinx.coroutines.delay
 
 /**
@@ -51,7 +51,7 @@ fun BlurRevealText(
     color: Color = Color.White,
     fontSize: Int = 24,
     fontWeight: FontWeight = FontWeight.Normal,
-    fontFamily: FontFamily = PoppinsFamily,
+    fontFamily: FontFamily = CalSansFamily,
     letterSpacing: Float = 0f,
     textAlign: TextAlign = TextAlign.Center,
     reverse: Boolean = false,

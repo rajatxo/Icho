@@ -1,12 +1,12 @@
 package com.rajatxo.icho.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import com.rajatxo.icho.R
 
@@ -28,15 +28,12 @@ object IchoColors {
     val Gold = Color(0xFFD9BC7A)
 }
 
-val InstrumentSerifFamily = FontFamily(
-    Font(R.font.instrument_serif, FontWeight.Normal),
-    Font(R.font.instrument_serif_italic, FontWeight.Normal, FontStyle.Italic),
-)
-
-val PoppinsFamily = FontFamily(
-    Font(R.font.poppins_light, FontWeight.Light),
-    Font(R.font.poppins_regular, FontWeight.Normal),
-    Font(R.font.poppins_medium, FontWeight.Medium),
+/** Cal Sans, bundled in res/font/cal_sans_semibold.ttf. App font everywhere. */
+val CalSansFamily = FontFamily(
+    Font(R.font.cal_sans_semibold, FontWeight.Normal),
+    Font(R.font.cal_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.cal_sans_semibold, FontWeight.Medium),
+    Font(R.font.cal_sans_semibold, FontWeight.Bold),
 )
 
 private val IchoScheme = darkColorScheme(
@@ -50,5 +47,9 @@ private val IchoScheme = darkColorScheme(
 
 @Composable
 fun IchoTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = IchoScheme, content = content)
+    MaterialTheme(
+        colorScheme = IchoScheme,
+        typography = Typography(fontFamily = CalSansFamily),
+        content = content,
+    )
 }

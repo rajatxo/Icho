@@ -55,7 +55,7 @@ import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.rajatxo.icho.R
-import com.rajatxo.icho.ui.theme.PoppinsFamily
+import com.rajatxo.icho.ui.theme.CalSansFamily
 import kotlin.math.roundToInt
 
 /*
@@ -373,7 +373,7 @@ private fun FluidNavItem(
             Text(
                 text = tab.label,
                 color = FluidInk,
-                fontFamily = PoppinsFamily,
+                fontFamily = CalSansFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = metrics.labelSize,
                 maxLines = 1,
