@@ -1,10 +1,13 @@
 package com.rajatxo.icho.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
+import androidx.compose.material3.LocalTextStyle
+
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -49,7 +52,10 @@ private val IchoScheme = darkColorScheme(
 fun IchoTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = IchoScheme,
-        typography = Typography(fontFamily = CalSansFamily),
-        content = content,
+        content = {
+            CompositionLocalProvider(
+                LocalTextStyle provides TextStyle(fontFamily = CalSansFamily),
+            ) { content() }
+        },
     )
 }
