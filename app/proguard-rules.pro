@@ -1,1 +1,2 @@
-# No custom rules yet.
+# Kyant backdrop (frosted-glass nav)
+-keep class com.kyant.backdrop.** { *; }
