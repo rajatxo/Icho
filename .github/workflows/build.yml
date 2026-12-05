@@ -53,6 +53,25 @@ jobs:
         printf 'keyPassword=%s\n' "$ICHO_KEY_PASSWORD" >> keystore.properties
         echo "Keystore decoded"
 
+    - name: Auto-bump patch version
+      run: |
+        CURRENT_CODE=$(grep 'versionCode' app/build.gradle.kts | head -1 | sed 's/.*= *//; s/ *//' | tr -d '"')
+        CURRENT_NAME=$(grep 'versionName' app/build.gradle.kts | head -1 | sed 's/.*= *"//; s/".*//')
+        IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT_NAME"
+        NEW_PATCH=$((PATCH + 1))
+        NEW_NAME="${MAJOR}.${MINOR}.${NEW_PATCH}"
+        NEW_CODE=$((MAJOR * 10000 + MINOR * 100 + NEW_PATCH))
+        echo "Bumping: $CURRENT_NAME ($CURRENT_CODE) -> $NEW_NAME ($NEW_CODE)"
+        sed -i "s/versionCode = .*/versionCode = $NEW_CODE/" app/build.gradle.kts
+        sed -i "s/versionName = .*/versionName = \"$NEW_NAME\"/" app/build.gradle.kts
+        # Carry the new version into later steps + the release notes.
+        echo "ICHO_VERSION=$NEW_NAME" >> "$GITHUB_ENV"
+        git config user.name "Icho CI"
+        git config user.email "ci@icho.local"
+        git add app/build.gradle.kts
+        git commit -m "chore: auto-bump to v$NEW_NAME" || true
+        git push origin main || true
+
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
@@ -70,13 +89,15 @@ jobs:
         fi
 
     - name: Name APK
-      run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/icho-release.apk
+      run: |
+        VERSION_NAME="${ICHO_VERSION:-unknown}"
+        cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/Icho-v${VERSION_NAME}.apk"
 
     - name: Upload release APK artifact
       uses: actions/upload-artifact@v4
       with:
         name: icho-release-apk
-        path: app/build/outputs/apk/release/icho-release.apk
+        path: app/build/outputs/apk/release/Icho-v*.apk
         retention-days: 30
 
     - name: Publish latest APK
@@ -85,6 +106,6 @@ jobs:
         tag_name: latest
         name: Icho — latest build
         body: |
-          Signed release build. Android 10 and newer.
-        files: app/build/outputs/apk/release/icho-release.apk
+          Signed release build, v${{ env.ICHO_VERSION }}. Android 10 and newer.
+        files: app/build/outputs/apk/release/Icho-v*.apk
         make_latest: true
