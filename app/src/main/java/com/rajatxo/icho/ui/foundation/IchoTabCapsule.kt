@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -119,43 +120,50 @@ fun IchoTabCapsule(
     val latestActive by rememberUpdatedState(activeTab)
     val swipeThresholdPx = with(density) { 28.dp.toPx() }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .pointerInput(swipeThresholdPx) {
-                var travel = 0f
-                detectHorizontalDragGestures(
-                    onDragStart = { travel = 0f },
-                    onDragCancel = { travel = 0f },
-                    onDragEnd = {
-                        val list = latestTabs
-                        val index = list.indexOf(latestActive)
-                        if (list.size > 1 && index >= 0) {
-                            // Swipe left = next tab, swipe right = previous (wraps around).
-                            if (travel <= -swipeThresholdPx) {
-                                latestSelect(list[(index + 1) % list.size])
-                            } else if (travel >= swipeThresholdPx) {
-                                latestSelect(list[(index - 1 + list.size) % list.size])
+    // Universal Layout Law: sizes are fractions of the available width, not
+    // fixed dp. `s` rescales Claude's 360dp-reference values; s == 1f on a
+    // 360dp-wide screen, so nothing changes there.
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val s = (maxWidth / 360.dp).coerceIn(0.85f, 1.25f)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(swipeThresholdPx) {
+                    var travel = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { travel = 0f },
+                        onDragCancel = { travel = 0f },
+                        onDragEnd = {
+                            val list = latestTabs
+                            val index = list.indexOf(latestActive)
+                            if (list.size > 1 && index >= 0) {
+                                // Swipe left = next tab, swipe right = previous (wraps around).
+                                if (travel <= -swipeThresholdPx) {
+                                    latestSelect(list[(index + 1) % list.size])
+                                } else if (travel >= swipeThresholdPx) {
+                                    latestSelect(list[(index - 1 + list.size) % list.size])
+                                }
                             }
-                        }
-                        travel = 0f
-                    },
-                    onHorizontalDrag = { change, dragAmount ->
-                        change.consume()
-                        travel += dragAmount
-                    },
-                )
-            },
-        verticalAlignment = Alignment.Top,
-    ) {
-        orderedTabs.forEach { tab ->
-            key(tab) {
-                NavTab(
-                    tab = tab,
-                    isActive = tab == activeTab,
-                    onClick = { select(tab) },
-                    modifier = Modifier.weight(1f),
-                )
+                            travel = 0f
+                        },
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            travel += dragAmount
+                        },
+                    )
+                },
+            verticalAlignment = Alignment.Top,
+        ) {
+            orderedTabs.forEach { tab ->
+                key(tab) {
+                    NavTab(
+                        tab = tab,
+                        isActive = tab == activeTab,
+                        onClick = { select(tab) },
+                        scale = s,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }
@@ -168,6 +176,7 @@ private fun NavTab(
     tab: IchoTab,
     isActive: Boolean,
     onClick: () -> Unit,
+    scale: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -183,14 +192,14 @@ private fun NavTab(
         // Pill (only drawn for the active tab) with the icon centred in it.
         Box(
             modifier = Modifier
-                .widthIn(max = NavPillWidth)
+                .widthIn(max = NavPillWidth * scale)
                 .fillMaxWidth()
-                .height(NavPillHeight)
+                .height(NavPillHeight * scale)
                 .then(
                     if (isActive) {
                         Modifier
                             .background(NavPillFill, CircleShape)
-                            .border(0.8.dp, NavPillRim, CircleShape)
+                            .border(0.8.dp * scale, NavPillRim, CircleShape)
                     } else {
                         Modifier
                     }
@@ -201,18 +210,18 @@ private fun NavTab(
                 painter = painterResource(fluidTabIcon(tab)),
                 contentDescription = null,
                 tint = if (isActive) NavActiveIcon else NavIdle,
-                modifier = Modifier.size(NavIconSize),
+                modifier = Modifier.size(NavIconSize * scale),
             )
         }
 
-        Spacer(Modifier.height(NavIconLabelGap))
+        Spacer(Modifier.height(NavIconLabelGap * scale))
 
         Text(
             text = tab.label,
             color = if (isActive) NavActiveLabel else NavIdle,
             fontFamily = CalSansFamily,
             fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
-            fontSize = NavLabelSize,
+            fontSize = NavLabelSize * scale,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

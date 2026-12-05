@@ -6,10 +6,29 @@ The app name is **Icho** everywhere in code and comments.
 ## Layout laws
 
 - Every screen uses `BoxWithConstraints` and computes sizes as fractions of
-  `maxWidth` / `maxHeight`.
+  `maxWidth` / `maxHeight`. **This includes sizing inside pasted components**:
+  fixed `dp`/`sp` from other AIs are re-based on `maxWidth` (e.g. `74.dp` on a
+  360dp-wide reference → `maxWidth * 0.166f`), structure and values preserved.
 - Never read `LocalConfiguration.current.screenHeightDp`.
 - Apply status bar and navigation bar padding on every screen.
 - Edge-to-edge is set once in `MainActivity`; do not call `enableEdgeToEdge`.
+
+## Code coming from other tools / other AIs
+
+The user often pastes code produced by other AIs (e.g. Claude, which isn't
+told these rules) or modified versions of files already in this repo. Standing rule:
+
+1. **Apply it, but re-adapt it to these project rules** — app name Icho, layout
+   laws, CalSans, signing (`SIGNING.md`), the rest of this file. Other tools
+   don't know this repo's rules.
+2. **Do not change Claude's core structure, naming, logic, values or order** —
+   keep its components, tunables, constants, comments and tab order intact;
+   adjust only what conflicts with our laws or breaks compilation.
+3. If a rule conflicts with the provided code (e.g. fixed `dp`/`sp` where we
+   require `BoxWithConstraints` + `maxWidth`/`maxHeight` fractions), **keep the
+   core and adapt the sizing**, and say what you changed in one line.
+4. Never touch signing, keys, workflows' signing steps or secrets when adapting
+   incoming code.
 
 ## Design
 
